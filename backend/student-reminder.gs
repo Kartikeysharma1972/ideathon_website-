@@ -12,7 +12,7 @@
 // days after registering before the first reminder, and between reminders
 const REMINDER_EVERY_DAYS = 7;
 // where students take the test, as written in the reminder
-const REMINDER_LMS_URL = 'https://cv-edu.codevidhya.com/my/';
+const REMINDER_LMS_URL = 'https://cvedu.codevidhya.com/';
 // reminders go out only between these hours, India time (24-hour); the run is hourly, so anyone missed is sent the next hour
 const REMINDER_FROM_HOUR = 9;
 const REMINDER_TO_HOUR = 20;

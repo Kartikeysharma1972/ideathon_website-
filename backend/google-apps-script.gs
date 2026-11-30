@@ -46,7 +46,10 @@ const SEND_FROM = 'headoffice.codevidhya@codevidhya.com';
 // the last day to take the Stage 1 aptitude test, as written in the student email
 const TEST_DEADLINE = '7th December 2026';
 // where students log in to the LMS with the user ID and password from their email
-const LMS_LOGIN_URL = 'https://cvlms.codevidhya.com/login/index.php';
+const LMS_LOGIN_URL = 'https://cvedu.codevidhya.com/';
+// a student whose email already had an LMS account gets no new password: the LMS sheet says "(existing account)" instead,
+// and their email asks them to use their existing password, with this page to reset it
+const LMS_RESET_URL = 'https://cvedu.codevidhya.com/login/forgot_password.php';
 // the emails' reply-to and contact address
 const CONTACT_EMAIL = 'support@codevidhya.com';
 const SIGN_OFF = 'Team MIIC × Codevidhya Ideathon 2026';
@@ -215,7 +218,11 @@ function sendStudentMail(to, login) {
     p('This email is to confirm that your registration has been successfully received. We’re excited to have you participate in this innovation-driven journey.') +
     p('To proceed further, please complete your <b>Stage 1 Aptitude Test</b> before <b>' + deadlineDay + '</b> to clear Stage 1 and move ahead in the selection process.') +
     '<p style="margin:18px 0 6px"><b>Aptitude Test Details:</b></p>' +
-    p('Login here: <a href="' + LMS_LOGIN_URL + '">' + LMS_LOGIN_URL + '</a><br>User ID: <b>' + esc(login.userId) + '</b><br>Password: <b>' + esc(login.password) + '</b><br>Deadline: <b>' + TEST_DEADLINE + '</b>') +
+    p('Login here: <a href="' + LMS_LOGIN_URL + '">' + LMS_LOGIN_URL + '</a><br>User ID: <b>' + esc(login.userId) + '</b><br>' +
+      (existingAccount(login.password)
+        ? 'Password: <b>your existing Codevidhya LMS password</b> (this email already has an account on our LMS). Forgot it? Reset it here: <a href="' + LMS_RESET_URL + '">' + LMS_RESET_URL + '</a>'
+        : 'Password: <b>' + esc(login.password) + '</b>') +
+      '<br>Deadline: <b>' + TEST_DEADLINE + '</b>') +
     p('Please ensure that you complete the test within the given deadline. Keep your user ID and password private.') +
     p('Thank you for being a part of the MIIC × Codevidhya Ideathon. For any queries reach out to <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.') +
     p('Best Regards,<br>Team Codevidhya<br>MIIC × Codevidhya Ideathon') + '</div>';
@@ -230,6 +237,11 @@ function setupStudentEmailTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendPendingStudentEmails') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('sendPendingStudentEmails').timeBased().everyMinutes(1).create();
   Logger.log('Done: student emails are checked every minute, and every 5 seconds while a student is waiting for their login.');
+}
+
+// the LMS writes a note such as "(existing account)" in the Password column, not a password, when the email already had an account
+function existingAccount(password) {
+  return /^\(.*\)$/.test(String(password).trim()) || /existing/i.test(String(password));
 }
 
 // run once from the editor (Run ▶) to also email the students who registered while student emails were off:
