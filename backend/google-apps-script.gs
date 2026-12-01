@@ -47,9 +47,6 @@ const SEND_FROM = 'headoffice.codevidhya@codevidhya.com';
 const TEST_DEADLINE = '7th December 2026';
 // where students log in to the LMS with the user ID and password from their email
 const LMS_LOGIN_URL = 'https://cvedu.codevidhya.com/';
-// a student whose email already had an LMS account gets no new password: the LMS sheet says "(existing account)" instead,
-// and their email asks them to use their existing password, with this page to reset it
-const LMS_RESET_URL = 'https://cvedu.codevidhya.com/login/forgot_password.php';
 // the emails' reply-to and contact address
 const CONTACT_EMAIL = 'support@codevidhya.com';
 const SIGN_OFF = 'Team MIIC × Codevidhya Ideathon 2026';
@@ -229,7 +226,7 @@ function sendStudentMail(to, login) {
     '<p style="margin:18px 0 6px"><b>Aptitude Test Details:</b></p>' +
     p('Login here: <a href="' + LMS_LOGIN_URL + '">' + LMS_LOGIN_URL + '</a><br>User ID: <b>' + esc(login.userId) + '</b><br>' +
       (existingAccount(login.password)
-        ? 'Password: <b>your existing Codevidhya LMS password</b> (this email already has an account on our LMS). Forgot it? Reset it here: <a href="' + LMS_RESET_URL + '">' + LMS_RESET_URL + '</a>'
+        ? 'Password: <b>your existing Codevidhya LMS password</b> (this email already has an account on our LMS, so please use your old password)'
         : 'Password: <b>' + esc(login.password) + '</b>') +
       '<br>Deadline: <b>' + TEST_DEADLINE + '</b>') +
     p('Please ensure that you complete the test within the given deadline. Keep your user ID and password private.') +
