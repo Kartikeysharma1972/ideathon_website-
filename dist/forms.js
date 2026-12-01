@@ -3,8 +3,37 @@
   'use strict';
   const endpoint = () => (window.IDEATHON_FORMS_ENDPOINT || '').trim();
 
+  // ---- spam bots ----
+  // Every form gets a hidden "trap" field that people never see, so only a bot fills it in; and a form sent within
+  // MIN_FILL_MS of the page opening was filled by a bot. The server checks both again (backend: spamReason).
+  const openedAt = Date.now();
+  const MIN_FILL_MS = 5000;
+  const TRAP = 'site_link';
+  document.querySelectorAll('form').forEach(form => {
+    const box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden';
+    box.innerHTML = `<label>Leave this empty <input type="text" name="${TRAP}" tabindex="-1" autocomplete="off"></label>`;
+    form.appendChild(box);
+  });
+  const trapValue = () => [...document.querySelectorAll(`input[name="${TRAP}"]`)].map(i => i.value.trim()).join('');
+  // a person who really is that quick (autofill) is asked to press Submit again, which by then goes through
+  const TOO_FAST = 'Please take a moment to check your details, then press Submit again.';
+
   async function submit(type, data) {
-    const payload = { type, submittedAt: new Date().toISOString(), page: location.href, ...data };
+    const trap = trapValue();
+    const fillMs = Date.now() - openedAt;
+    if (trap) {
+      // looks like it went through, so the bot doesn't try again; nothing is sent
+      console.info('[Ideathon forms] blocked: hidden field filled');
+      await new Promise(r => setTimeout(r, 700));
+      return { ok: true, preview: !endpoint(), id: localId(type) };
+    }
+    if (fillMs < MIN_FILL_MS) {
+      console.info(`[Ideathon forms] blocked: sent ${fillMs} ms after the page opened`);
+      throw Object.assign(new Error(TOO_FAST), { shown: true });
+    }
+    const payload = { type, submittedAt: new Date().toISOString(), page: location.href, ...data, _hp: trap, _t: fillMs };
     if (!endpoint()) {
       console.info('[Ideathon forms] preview mode, not sent:', payload);
       await new Promise(r => setTimeout(r, 700));
@@ -18,6 +47,8 @@
       const error = new Error(out.error || 'Submission failed');
       // the server turned away an email that is already registered
       if (out.duplicate) { error.duplicate = true; error.emails = out.emails || []; }
+      // a message meant for the person (such as a mobile number the server turned down), shown as it is
+      if (out.shown) error.shown = true;
       throw error;
     }
     return { ok: true, preview: false, id: out.id || localId(type) };
@@ -32,6 +63,10 @@
     } catch {
       return [];
     }
+  }
+  function indianMobile(v) {
+    const d = String(v || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    return /^[6-9]\d{9}$/.test(d) && !/^(\d)\1{9}$/.test(d);
   }
   function localId(type) {
     const n = Math.floor(1000 + Math.random() * 9000);
@@ -90,6 +125,12 @@
       (form.querySelector(':invalid') || (badFile ? upload : areaBox)).scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
+    // an Indian mobile number: 10 digits starting with 6–9 (a +91 or 0 in front is fine)
+    if (!indianMobile(form.phone.value)) {
+      status.textContent = 'Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).';
+      form.phone.focus();
+      return;
+    }
     const f = new FormData(form);
     button.disabled = true;
     button.dataset.label = button.dataset.label || button.innerHTML;
@@ -108,7 +149,7 @@
       done.querySelector('[data-preview-note]').hidden = !result.preview;
       done.focus();
     } catch (error) {
-      status.textContent = 'Could not send right now. Please check your connection and try again.';
+      status.textContent = error.shown ? error.message : 'Could not send right now. Please check your connection and try again.';
       console.error(error);
     } finally {
       button.disabled = false;

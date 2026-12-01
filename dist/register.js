@@ -709,7 +709,7 @@
         if (!flagRegistered(error.emails, error.message)) formError.textContent = error.message;
         return;
       }
-      formError.textContent = 'Could not submit right now. Check your internet and try again. Your answers are saved.';
+      formError.textContent = error.shown ? error.message : 'Could not submit right now. Check your internet and try again. Your answers are saved.';
     } finally {
       nextBtn.disabled = false;
     }

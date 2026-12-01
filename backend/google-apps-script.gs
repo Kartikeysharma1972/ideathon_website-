@@ -65,8 +65,17 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const data = JSON.parse(e.postData.contents);
+    // spam bots: nothing is saved and no email goes out; the attempt is noted in the "Blocked" tab
+    const spam = spamReason(data);
+    if (spam) {
+      logBlocked(data, spam.reason);
+      if (spam.tell) return json({ ok: false, shown: true, error: spam.tell });
+      return json({ ok: true, id: '' });
+    }
     if (data.type === 'organization') return registerOrganization(lock, data);
     const isMentor = data.type === 'mentor';
+    // a mentor form sent twice (the same email) is saved and emailed once
+    if (isMentor && mentorRegistered(data.email)) return json({ ok: true, id: '' });
     // a student can register only once: an email that is already in the registrations is turned away, and nothing is saved
     if (!isMentor) {
       const taken = alreadyRegistered((data.members || []).map(function (m) { return m.email; }));
@@ -645,6 +654,73 @@ function alreadyRegistered(emails) {
 function duplicateMessage(taken) {
   return taken.join(', ') + (taken.length === 1 ? ' is' : ' are') + ' already registered for the Ideathon. Each student can register only once. ' +
     'To change your details, write to ' + CONTACT_EMAIL + '.';
+}
+
+// ---------- spam bots ----------
+// Bots fill the website's forms with made-up names and random text (for example "bnkigWAANoUCoXNQDZRfPVc") and foreign
+// numbers, so the script was saving them and emailing strangers. Each form now carries a hidden trap field that only a bot
+// fills (_hp) and how long the form was open before it was sent (_t, in ms). A registration is turned away when:
+//   - the trap field is filled, or the form was sent within MIN_FILL_MS of opening (or without _t: not sent from the website)
+//   - the mobile number is not an Indian mobile (10 digits starting with 6–9); the person is told, so they can correct it
+//   - a name, branch or note is random letters
+// Nothing is saved and no email goes out; each attempt is noted in the "Blocked" tab, so a real person turned away can be found.
+const MIN_FILL_MS = 5000;
+const BLOCKED_HEADERS = ['Blocked at', 'Form', 'Reason', 'Name', 'Email', 'Phone'];
+
+// { reason, tell } for a registration to turn away (tell: a message for the person), or null
+function spamReason(d) {
+  if (String(d._hp || '').trim()) return { reason: 'Hidden trap field filled' };
+  if (d._t == null || d._t === '') return { reason: 'Not sent from the website form', tell: 'This page is out of date. Please refresh the page and submit again.' };
+  if (Number(d._t) < MIN_FILL_MS) return { reason: 'Sent ' + Number(d._t) + ' ms after the page opened' };
+  if (!indianMobile(formPhone(d))) {
+    return { reason: 'Not an Indian mobile number: ' + formPhone(d), tell: 'Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).' };
+  }
+  const odd = nameFields(d).filter(looksRandom)[0];
+  if (odd) return { reason: 'Random text: ' + odd };
+  return null;
+}
+
+function formPhone(d) {
+  if (d.type === 'mentor') return d.phone;
+  if (d.type === 'organization') return (d.coordinator || {}).phone;
+  return (d.contact || {}).phone;
+}
+
+// 10 digits starting with 6–9, with or without +91 / 0 in front, and not one digit ten times
+function indianMobile(v) {
+  const digits = String(v || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  return /^[6-9]\d{9}$/.test(digits) && !/^(\d)\1{9}$/.test(digits);
+}
+
+// the short fields a person types a name or a few words into (not ideas or addresses, which can hold product names)
+function nameFields(d) {
+  if (d.type === 'mentor') return [d.name, d.program, d.note];
+  if (d.type === 'organization') return [d.name, d.head, (d.coordinator || {}).name, (d.coordinator || {}).designation];
+  const t = d.team || {};
+  return [t.name, t.school].concat((d.members || []).map(function (m) { return m && m.name; }));
+}
+
+// a word of 12+ letters that switches from small to capital letters 3+ times, like "bnkigWAANoUCoXNQDZRfPVc"
+function looksRandom(v) {
+  return String(v || '').split(/\s+/).some(function (word) {
+    return /^[A-Za-z]{12,}$/.test(word) && (word.match(/[a-z](?=[A-Z])/g) || []).length >= 3;
+  });
+}
+
+function logBlocked(d, reason) {
+  try {
+    const c = d.coordinator || {}, m = (d.members || [])[0] || {};
+    sheetFor('Blocked', BLOCKED_HEADERS).appendRow([new Date(), clean(d.type), clean(reason),
+      clean(d.name || c.name || m.name), clean(d.email || c.email || m.email), clean(formPhone(d))]);
+  } catch (err) { /* the log is only for checking */ }
+}
+
+function mentorRegistered(email) {
+  const e = String(email || '').trim().toLowerCase();
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Mentors');
+  if (!e || !sheet || sheet.getLastRow() < 2) return false;
+  const col = MENTOR_HEADERS.indexOf('Email') + 1;
+  return sheet.getRange(2, col, sheet.getLastRow() - 1, 1).getValues().some(function (r) { return String(r[0]).trim().toLowerCase() === e; });
 }
 
 function teamRow(id, d) {

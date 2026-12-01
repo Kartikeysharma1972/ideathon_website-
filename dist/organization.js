@@ -257,7 +257,7 @@
       done.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
       console.error(error);
-      formError.textContent = 'Could not register right now. Check your internet and try again.';
+      formError.textContent = error.shown ? error.message : 'Could not register right now. Check your internet and try again.';
       submitBtn.innerHTML = label;
     } finally {
       submitBtn.disabled = false;
