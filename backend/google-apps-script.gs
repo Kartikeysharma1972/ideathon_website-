@@ -193,8 +193,9 @@ function addTriggerTime(props, ms) {
   props.setProperties({ triggerTimeDay: today, triggerTimeMs: String(used + ms) });
 }
 
-// email → { userId, password } from the LMS sheet, for rows that have a password (columns found by their headers;
-// without a Username column the user ID is the email)
+// email → { userId, password, link } from the LMS sheet, for rows that have a password (columns found by their headers;
+// without a Username column the user ID is the email). link is the student's direct sign-in link from the "LMS Link"
+// column, behind the email's "Go to Dashboard" button; blank when the LMS has not written one.
 function lmsLogins() {
   const out = {};
   if (!LMS_SHEET_URL) return out;
@@ -204,12 +205,15 @@ function lmsLogins() {
   const ce = head.indexOf('email');
   const cu = find(['username', 'user name', 'user id', 'userid', 'login id', 'login']);
   const cp = find(['password', 'pass', 'lms password']);
+  const cl = find(['lms link', 'link', 'sso link', 'dashboard link']);
   if (ce < 0 || cp === undefined) return out;
   values.slice(1).forEach(function (r) {
     const email = String(r[ce]).trim().toLowerCase();
     const password = String(r[cp]).trim();
     if (!email || !password) return;
-    out[email] = { userId: cu === undefined ? email : (String(r[cu]).trim() || email), password: password };
+    const link = cl === undefined ? '' : String(r[cl]).trim();
+    out[email] = { userId: cu === undefined ? email : (String(r[cu]).trim() || email), password: password,
+      link: /^https:\/\/\S+$/.test(link) ? link : '' };
   });
   return out;
 }
@@ -229,10 +233,17 @@ function sendStudentMail(to, login) {
         ? 'Password: <b>your existing Codevidhya LMS password</b> (this email already has an account on our LMS, so please use your old password)'
         : 'Password: <b>' + esc(login.password) + '</b>') +
       '<br>Deadline: <b>' + TEST_DEADLINE + '</b>') +
+    // below the login details: "OR", then "Go to Dashboard", which opens the student's LMS dashboard directly through
+    // their link from the LMS sheet. The blue is on the table cell (bgcolor), which Gmail keeps.
+    (login.link ? '<p style="margin:0 0 8px"><b>OR</b></p>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr>' +
+      '<td bgcolor="#1a73e8" style="background-color:#1a73e8;border-radius:6px">' +
+      '<a href="' + esc(login.link) + '" style="display:inline-block;padding:11px 24px;color:#ffffff;text-decoration:none;font-weight:bold;' +
+      'font-family:Arial,sans-serif;font-size:15px;border-radius:6px">Go to Dashboard</a></td></tr></table>' : '') +
     p('Please ensure that you complete the test within the given deadline. Keep your user ID and password private.') +
     p('Thank you for being a part of the MIIC × Codevidhya Ideathon. For any queries reach out to <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.') +
     p('Best Regards,<br>Team Codevidhya<br>MIIC × Codevidhya Ideathon') + '</div>';
-  const text = html.replace(/<a href="[^"]*">([^<]*)<\/a>/g, '$1').replace(/<\/p>/g, '\n\n').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')
+  const text = html.replace(/<a href="([^"]*)" style="[^"]*">([^<]*)<\/a>/g, '$2: $1').replace(/<a href="[^"]*">([^<]*)<\/a>/g, '$1').replace(/<\/p>|<\/table>/g, '\n\n').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
   return deliver(to, subject, text, html);
 }
@@ -279,9 +290,14 @@ function queueEarlierStudents() {
   Logger.log('Added ' + rows.length + ' earlier students to the "Student emails" tab; each gets their email once their LMS password is in the LMS sheet.');
 }
 
-// run from the editor to see the student email in your own inbox (with a sample login)
+// run from the editor to see the student email in your own inbox, exactly as a student gets it: with your own LMS login
+// and "Go to Dashboard" link when your email is in the LMS sheet, else with the first student in it that has a link
 function testStudentMail() {
-  Logger.log(sendStudentMail(Session.getEffectiveUser().getEmail(), { userId: 'student@example.com', password: 'Sample@123' }));
+  const me = Session.getEffectiveUser().getEmail();
+  const logins = lmsLogins();
+  const withLink = Object.keys(logins).filter(function (e) { return logins[e].link; })[0];
+  const login = (logins[me.toLowerCase()] && logins[me.toLowerCase()].link) ? logins[me.toLowerCase()] : logins[withLink];
+  Logger.log(sendStudentMail(me, login || { userId: 'student@example.com', password: 'Sample@123', link: LMS_LOGIN_URL }));
 }
 
 // run from the editor to check the LMS sheet has what the student email needs
@@ -306,12 +322,12 @@ function sendMentorMail(id, d) {
     ['ul', ['Branch &amp; year: ' + esc(d.program || 'Not specified'), 'You can help with: ' + esc(areas), 'WhatsApp: ' + esc(d.phone || 'Not given')]],
     ['h', 'What happens next'],
     ['ol', [
-      '<b>Team pairing:</b> After Round 1, we will pair you with a school team or individual (Grades 6-8/9-12) whose idea matches your strengths.',
+      '<b>Team pairing:</b> After Round 2, we will pair you with a school team or individual (Grades 6-8/9-12) whose idea matches your strengths.',
       '<b>Orientation:</b> You will join a short online orientation by Codevidhya about the Ideathon and what is expected from mentors.',
-      '<b>Mentor session (online, Round 2):</b> A 1-hour session with your team/individual to help them sharpen their problem and solution, and to give feedback on their idea presentation (PPT) and pitch video.',
-      '<b>Campus final (Round 3):</b> If your team/individual makes it to the top 20 finalists, you will be with them in person at MNIT on the final day and take responsibility for them on campus: welcome them and help them settle in, run a last practice of their pitch, make sure they are ready on time, and support them while they present to the judges.'
+      '<b>Mentor session (online, after Round 2):</b> A 1-hour session with your team/individual to help them sharpen their problem and solution, and to give feedback on their idea presentation (PPT) and pitch video.',
+      '<b>Campus final (Round 3):</b> You will be with your team/individual assigned in person at MNIT on the final day and take responsibility for them on campus: welcome them and help them settle in, run a last practice of their pitch, make sure they are ready on time, and support them while they present to the judges.'
     ]],
-    ['p', 'We will share your team/individual details, session dates and joining links on email and WhatsApp before Round 2.'],
+    ['p', 'We will share your team/individual details, session dates and joining links on email and WhatsApp after Round 2.'],
     ['h', 'What you get'],
     ['ul', ['A certificate for your contribution, plus free goodies as a thank-you', 'Real leadership experience guiding a team from idea to pitch', 'Connections across MIIC, Codevidhya and partner schools']],
     ['p', 'If you have any questions or your availability changes, write to us at <b>' + CONTACT_EMAIL + '</b>.'],
