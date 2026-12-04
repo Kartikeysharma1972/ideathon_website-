@@ -169,6 +169,7 @@
 
   function applyJoinType(type) {
     joinType = type === 'team' || type === 'individual' ? type : '';
+    form.querySelectorAll('input[name="joinType"]').forEach(r => { r.checked = r.value === joinType; });
     joinFields.hidden = !joinType;
     form.querySelectorAll('[data-team-only]').forEach(el => { el.hidden = !isTeam(); });
     form.querySelector('[data-contact-title]').textContent = isTeam() ? 'How can we reach your team?' : 'How can we reach you?';
@@ -746,14 +747,15 @@
         else el.value = v;
       });
     });
-    applyJoinType(data.joinType);
+    applyJoinType(data.joinType || 'team');
     form.querySelectorAll('[data-count]').forEach(el => el._counter?.());
     syncOther();
     savedLabel.textContent = 'Welcome back, your answers are restored';
     return Math.min(Math.max(0, data.step | 0), STEP_MOCK);
   }
 
-  applyJoinType('');
+  // "We are a team" is selected by default; a restored draft can switch it to individual
+  applyJoinType('team');
   show(restore(), false, false);
 
   // ---------- pencil cursor (same as the main site) ----------
