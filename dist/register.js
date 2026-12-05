@@ -29,8 +29,8 @@
     'Mind Matrix', 'Rising Stars', 'Skyline Squad', 'The Disruptors', 'Gear Heads', 'Spark Plug', 'Alpha Minds', 'Vision Valley', 'Tech Sparks', 'Orbit Crew',
     'Thinkers Inc', 'Young Founders', 'Smart Hive', 'Future Ready', 'Bright Bulbs', 'Code Red', 'Starlight Squad', 'Brave Builders', 'Mind Sprint', 'Cosmic Coders'
   ];
-  // a team is 1 to 6 students (it starts with 2 places); an individual innovator is just one
-  const TEAM_MIN = 1, MAX_MEMBERS = 6, MAX_CUSTOM_DOMAINS = 5;
+  // a team is 2 to 6 students (it starts with 2 places); an individual innovator is just one
+  const TEAM_MIN = 2, MAX_MEMBERS = 6, MAX_CUSTOM_DOMAINS = 5;
   let current = 0;
   let joinType = '';
   let teamCount = 2;
@@ -431,11 +431,8 @@
       }
     }
     if (n === 1) {
-      const p = val('pitch');
-      need(fieldOf('pitch'), !p ? 'Describe your idea in one line.' : p.split(/\s+/).length < 3 || letters(p) < 8 || repeated(p) ? 'Tell us a bit more: a few words about your idea.' : '');
-      const group = form.querySelector('[data-required-group="industry"]');
-      const typedIssue = otherToggle.checked ? addTypedDomain() : '';
-      need(group, typedIssue || (checked('industry').length ? '' : otherToggle.checked ? 'Type your domain and tap Add.' : 'Pick at least one domain.'));
+      // every field on the idea step is optional; a domain typed under "Others" is still added
+      if (otherToggle.checked && otherInput.value.trim()) need(form.querySelector('[data-required-group="industry"]'), addTypedDomain());
     }
     if (n === STEP_REVIEW) need(form.consent.closest('.field'), form.consent.checked ? '' : 'Please tick this box to submit.');
 
@@ -557,8 +554,9 @@
       intro.hidden = state !== 'choice';
       test.hidden = state !== 'running';
       result.hidden = state !== 'done';
-      // the test has its own buttons; the main Next only appears once there is a result
-      nextBtn.hidden = state !== 'done';
+      // during the test only its own buttons show; before it the main button is Next / Skip
+      nextBtn.hidden = state === 'running';
+      if (state === 'choice') nextBtn.innerHTML = 'Next / Skip <span>→</span>';
       backBtn.hidden = state === 'running';
       // suggest the test that matches the grades until they pick one
       if (state === 'choice' && !levelInputs.some(i => i.checked)) {
@@ -614,7 +612,6 @@
     }
     step.querySelector('[data-mock-start]').addEventListener('click', start);
     step.querySelector('[data-mock-retry]').addEventListener('click', start);
-    step.querySelector('[data-mock-skip]').addEventListener('click', () => { state = 'choice'; answers = []; show(STEP_REVIEW); });
     step.querySelector('.mock-options').addEventListener('change', e => { answers[index] = +e.target.value; });
     prevBtn.addEventListener('click', () => { index = Math.max(0, index - 1); renderQuestion(); });
     qNextBtn.addEventListener('click', () => {
