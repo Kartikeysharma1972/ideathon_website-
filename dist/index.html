@@ -260,12 +260,8 @@
     (() => {
       const pop = document.getElementById('closed-pop');
       if (!pop || typeof pop.showModal !== 'function') return;
-      let seen = false;
-      try { seen = sessionStorage.getItem('closedPopSeen') === '1'; } catch {}
-      if (seen) return;
-      const close = () => { pop.close(); try { sessionStorage.setItem('closedPopSeen', '1'); } catch {} };
+      const close = () => pop.close();
       pop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-      pop.addEventListener('cancel', () => { try { sessionStorage.setItem('closedPopSeen', '1'); } catch {} });
       pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
       const open = () => setTimeout(() => { if (!pop.open) { pop.showModal(); pop.focus(); } }, 500);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open); else open();
