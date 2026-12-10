@@ -31,7 +31,7 @@
   <header class="header">
     <a href="#" class="brand" aria-label="MIIC × Codevidhya Ideathon home"><span class="brand-name">MIIC <i>×</i> Codevidhya <b>Ideathon</b></span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="#classroom">The classroom</a><a href="#journey">The journey</a><a href="#mentor-registration">Mentors</a><a href="#faq">FAQs</a></nav>
-    <div class="header-actions"><a class="button button-dark button-small" href="register.html">Register <span>↗︎</span></a><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button></div>
+    <div class="header-actions"><a class="button button-dark button-small header-dash" href="https://cvedu.codevidhya.com/" target="_blank" rel="noopener"><b class="dash-label"><em>Go to </em>Dashboard</b> <span>↗︎</span></a><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button></div>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="#classroom">The classroom</a><a href="#journey">The journey</a><a href="#mentor-registration">Mentors</a><a href="#faq">FAQs</a></nav>
   </header>
   <main id="main">
@@ -49,7 +49,7 @@
             <div class="eyebrow hero-eyebrow">MIIC × Codevidhya PRESENTS <span class="edition">2026 EDITION</span></div>
             <h1 id="hero-heading">Every classroom<br>has a <span class="possibilities">future founder.<svg viewBox="0 0 600 30" preserveAspectRatio="none" aria-hidden="true"><path d="M6 18 Q270 -3 591 13 M55 27 Q310 9 553 22"/></svg></span></h1>
             <p class="hero-description">Spot the problem. Pitch the solution.</p>
-            <div class="hero-actions"><a href="register.html" class="button button-purple">Register now <span>↗︎</span></a><a href="#how-to" class="video-link"><span class="small-play">▶︎</span> How to apply</a></div>
+            <div class="hero-actions"><a href="https://cvedu.codevidhya.com/" target="_blank" rel="noopener" class="button button-purple">Go to Dashboard <span>↗︎</span></a><a href="#how-to" class="video-link"><span class="small-play">▶︎</span> How to apply</a></div>
             <div class="hero-meta"><span><i class="tiny-icon">✎</i> Grades 6–8th / 9–12th</span><span><i class="tiny-icon">♧</i> Solo or teams of up to 6</span><span><i class="tiny-icon">⌖</i> MNIT, Jaipur</span></div>
             <span class="cr-scroll-cue"><span class="scroll-mouse"><i></i></span> Scroll to walk into the classroom</span>
           </article>
@@ -205,5 +205,71 @@
   <dialog id="registration-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close registration information">×</button><span class="dialog-spark" aria-hidden="true">✦</span><span class="eyebrow">YOUR NEXT CHAPTER</span><h2 id="dialog-title">Keep that<br>curiosity ready.</h2><p>Registration is coming soon. Take part on your own or get a team of up to 6 students together, and speak to your school coordinator. The official application link and dates will appear here once announced.</p><a class="button button-purple" href="mailto:support@codevidhya.com?subject=MIIC%20%C3%97%20Codevidhya%20Ideathon%202026%20%E2%80%94%20Participation%20enquiry">Contact the organizers <span>↗︎</span></a><small>No registration has been submitted.</small></dialog>
   <div class="pencil-cursor" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" overflow="visible"><g transform="translate(3 37) rotate(45)"><rect x="-4" y="-42.5" width="8" height="6" rx="1.8" fill="#ffffff" stroke="#14213d" stroke-width="1.3"/><rect x="-4" y="-37" width="8" height="4.5" fill="#cfd3d8" stroke="#14213d" stroke-width="1.3"/><rect x="-4" y="-32.5" width="8" height="22.5" fill="#399aff" stroke="#14213d" stroke-width="1.3"/><path d="M-1.2 -31 V-11.5" stroke="#1f7be0" stroke-width="1.3"/><path d="M-4 -10 L0 0 L4 -10 Z" fill="#efcdaa" stroke="#14213d" stroke-width="1.3" stroke-linejoin="round"/><path d="M-1.55 -3.9 L0 0 L1.55 -3.9 Z" fill="#14213d"/></g></svg></div>
   <canvas id="spark-trail" aria-hidden="true"></canvas>
+  <dialog class="closed-pop" id="closed-pop" aria-labelledby="closed-pop-title" tabindex="-1">
+    <button class="closed-pop-x" type="button" aria-label="Close" data-close>×</button>
+    <div class="closed-pop-top">
+      <span class="closed-pop-eyebrow">MIIC × Codevidhya · Ideathon 2026</span>
+      <h2 id="closed-pop-title">Registrations are <span>closed.</span></h2>
+      <p>Thank you to every student and school who signed up. New registrations are no longer accepted.</p>
+    </div>
+    <div class="closed-pop-body">
+      <h3>Already registered? Take the Round 1 test</h3>
+      <ol>
+        <li>Click <b>Go to Dashboard</b> below.</li>
+        <li>Log in with the <b>ID and password</b> sent to your registered email.</li>
+        <li>Take the <b>online aptitude test</b>.</li>
+      </ol>
+      <div class="closed-pop-date"><b>Last date: 12 December 2026</b><span>Only students who take the test can qualify for Round 2.</span></div>
+      <div class="closed-pop-actions">
+        <a class="button button-purple" href="https://cvedu.codevidhya.com/" target="_blank" rel="noopener">Go to Dashboard <span>↗︎</span></a>
+        <button class="closed-pop-later" type="button" data-close>Explore the website</button>
+      </div>
+      <p class="closed-pop-help">Need help? Write to <a href="mailto:support@codevidhya.com">support@codevidhya.com</a> or contact <a href="tel:+917733057879">+91&nbsp;7733057879</a></p>
+    </div>
+  </dialog>
+  <style>
+    .closed-pop{width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--body);box-shadow:0 30px 80px rgba(20,33,61,.35);overflow:auto}
+    .closed-pop:focus{outline:none}
+    .header-dash .dash-label{font-weight:inherit;white-space:nowrap}
+    .header-dash em{font-style:normal}
+    @media (max-width:520px){.header-dash em{display:none}}
+    .closed-pop::backdrop{background:rgba(20,33,61,.55);backdrop-filter:blur(3px)}
+    .closed-pop[open]{animation:closedPopIn .35s ease-out}
+    @keyframes closedPopIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+    .closed-pop-top{padding:30px 28px 24px;background:linear-gradient(135deg,var(--purple-dark),var(--purple));color:#fff}
+    .closed-pop-eyebrow{display:block;margin-bottom:10px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+    .closed-pop-top h2{margin:0 0 10px;font-family:var(--heading);font-size:clamp(28px,6vw,36px);line-height:1.05;letter-spacing:-.02em}
+    .closed-pop-top h2 span{color:#ffe08a}
+    .closed-pop-top p{margin:0;color:#fff;font-size:14px;line-height:1.5;opacity:.92}
+    .closed-pop-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+    .closed-pop-x:hover{background:rgba(255,255,255,.3)}
+    .closed-pop-body{padding:24px 28px 26px}
+    .closed-pop-body h3{margin:0 0 12px;font-family:var(--heading);font-size:18px}
+    .closed-pop-body ol{margin:0 0 18px;padding-left:22px;font-size:14px;line-height:1.7}
+    .closed-pop-date{display:flex;flex-direction:column;gap:3px;margin-bottom:20px;padding:12px 14px;border-left:4px solid var(--purple);border-radius:8px;background:var(--lime);font-size:14px;line-height:1.45}
+    .closed-pop-date b{color:var(--purple-dark);font-size:15px}
+    .closed-pop-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .closed-pop-later{padding:14px 16px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);font:600 13px var(--body);cursor:pointer}
+    .closed-pop-later:hover{border-color:var(--ink)}
+    .closed-pop-help{margin:18px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+    .closed-pop-help a{color:var(--purple-dark);text-decoration:underline}
+    @media (max-width:480px){.closed-pop-top{padding:26px 20px 20px}.closed-pop-body{padding:20px}.closed-pop-actions .button,.closed-pop-later{width:100%;justify-content:center}}
+    @media (prefers-reduced-motion:reduce){.closed-pop[open]{animation:none}}
+  </style>
+  <script>
+    (() => {
+      const pop = document.getElementById('closed-pop');
+      if (!pop || typeof pop.showModal !== 'function') return;
+      let seen = false;
+      try { seen = sessionStorage.getItem('closedPopSeen') === '1'; } catch {}
+      if (seen) return;
+      const close = () => { pop.close(); try { sessionStorage.setItem('closedPopSeen', '1'); } catch {} };
+      pop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+      pop.addEventListener('cancel', () => { try { sessionStorage.setItem('closedPopSeen', '1'); } catch {} });
+      pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
+      const open = () => setTimeout(() => { if (!pop.open) { pop.showModal(); pop.focus(); } }, 500);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open); else open();
+    })();
+  </script>
 </body>
 </html>
